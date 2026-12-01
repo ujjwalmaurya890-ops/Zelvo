@@ -1,0 +1,21 @@
+name: Database security
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sensitive-table-rls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: tests/database/package-lock.json
+      - run: npm ci --prefix tests/database --ignore-scripts
+      - run: npm test --prefix tests/database

@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Theme — Crisp Daylight with WCAG-accessible accents */
+  --bg-primary: #F5F7FA;
+  --bg-secondary: #FFFFFF;
+  --bg-surface: rgba(255, 255, 255, 0.84);
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --accent-primary: #2563EB;
+  --accent-secondary: #0D9488;
+  --accent-tertiary: #7C3AED;
+  --accent-amber: #D97706;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.1);
+}
+
+.dark {
+  /* Dark Theme — MIDNIGHT AURORA */
+  --bg-primary: #0D1017;
+  --bg-secondary: #171D29;
+  --bg-surface: #131823;
+  --text-primary: #F5F7FA;
+  --text-secondary: #94A3B8;
+  --border-subtle: rgba(245, 247, 250, 0.09);
+  --accent-primary: #5795FF;
+  --accent-secondary: #64DDB2;
+  --accent-tertiary: #A99BFF;
+  --accent-amber: #FBBF24;
+  --glass-bg: rgba(20, 26, 38, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.65);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display), var(--font-inter), sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Liquid Glass Design System */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.glass-pill {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+}
+
+.aurora-gradient {
+  background:
+    radial-gradient(ellipse 65% 50% at 15% 15%, rgba(87, 149, 255, 0.22), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 85% 20%, rgba(169, 155, 255, 0.18), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 85%, rgba(100, 221, 178, 0.14), transparent 75%);
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
