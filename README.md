@@ -1,6 +1,14 @@
 ZELVO 🌐
 ### Your World. Within Reach.
 
+> The application source, workflows and migrations live at the repository root;
+> no archive extraction is required. The outdated ZIP has been removed from the
+> working tree (its original version remains in Git history). Do not deploy that
+> historical snapshot—it lacks the security fixes.
+> Start with the [database security rollout and tests](tests/database/README.md).
+> This is still a work in progress: passing repository/database checks does not
+> mean payments, deployment or the full application test suite are production-ready.
+
 **ZELVO** is an AI-powered hyperlocal commerce and location discovery platform designed to connect customers with nearby local businesses in Jaipur, Rajasthan, India.
 
 Discover local stores, explore nearby businesses, interact with an AI assistant, place orders, make secure payments, and track deliveries through one unified platform.
@@ -85,11 +93,13 @@ Discover local stores, explore nearby businesses, interact with an AI assistant,
 ## 📁 Project Structure
 
 ```text
-zelvo/
+Zelvo/                         # repository root, not a nested application
 │
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
+│       ├── ci.yml
+│       ├── database-security.yml
+│       └── repository-layout.yml
 │
 ├── src/
 │   ├── app/
@@ -130,15 +140,20 @@ zelvo/
 │   └── seed.sql
 │
 ├── tests/
+│   ├── database/               # isolated dependency manifest and lockfile
+│   ├── repository/             # dependency-free checkout checks
 │   ├── e2e/
 │   └── unit/
 │
+├── .nvmrc
+├── .gitignore
 ├── .env.example
 ├── ARCHITECTURE.md
 ├── DEPLOYMENT.md
 ├── PRODUCTION_CHECKLIST.md
 ├── SECURITY.md
 ├── package.json
+├── package-lock.json
 └── README.md
 ```
 
@@ -152,8 +167,8 @@ Follow these steps to run ZELVO locally.
 
 Make sure you have:
 
-- Node.js 20 or later
-- npm 9 or later
+- Node.js 22 (`.nvmrc` and `package.json` define the supported major)
+- npm 10 or later (lockfiles generated with npm 10.9.8)
 - Git
 - A Supabase project with PostGIS enabled
 - Google Maps Platform API credentials
@@ -164,20 +179,30 @@ Make sure you have:
 ### 2. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/zelvo.git
+git clone https://github.com/ujjwalmaurya890-ops/Zelvo.git
+cd Zelvo
 ```
 
-Navigate to the project directory:
+All commands below run at this repository root. There is no nested `zelvo/`
+application to extract. With nvm installed, select the supported Node version:
 
 ```bash
-cd zelvo
+nvm install
+nvm use
 ```
+
+Alternatively, install Node.js 22 directly.
 
 ### 3. Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
+
+The root `package-lock.json` makes installs reproducible. Use `npm install` only
+when intentionally changing dependencies, and include the resulting lockfile
+changes in the same review. The database test project has its own lockfile and
+must be installed separately (see below).
 
 ### 4. Configure Environment Variables
 
@@ -221,6 +246,11 @@ Apply the SQL migrations in the following order:
 0003_atomic_checkout_and_auth_triggers.sql
 0004_coupon_checkout_and_fixes.sql
 0005_zelvo_rewards_and_community.sql
+0006_sensitive_table_rls.sql
+0007_restrict_privileged_rpc_execution.sql
+0008_restrict_sensitive_row_updates.sql
+0009_atomic_payment_events.sql
+0010_validate_payment_capture.sql
 ```
 
 Run the migrations using your Supabase SQL Editor or Supabase CLI.
@@ -247,7 +277,36 @@ http://localhost:3000
 
 ## 🧪 Testing
 
-Run the available project verification commands:
+The repository-layout check needs only Node and Git; the database security
+checks use a separate, locked dependency install:
+
+```bash
+npm run test:repository
+npm ci --prefix tests/database
+npm test --prefix tests/database
+```
+
+These checks run in dedicated CI workflows. See
+[database test scope and staging checks](tests/database/README.md).
+
+Payment route tests run separately after the root `npm ci` install:
+
+```bash
+npm run test:payments
+```
+
+See the [payment transaction rollout, failure tests and known limits](tests/payments/README.md).
+Migration 0009 makes database effects atomic; 0010 requires captured gateway
+state, matching IDs, INR currency and exact amounts before confirmation. Refund
+business rules (issue 7) remain open; live gateway/staging verification is still
+required before production.
+
+**Known tooling gaps (review issue 14):** the application commands below are
+retained, but their lint/test configuration is not fixed by the source-packaging
+cleanup. `next lint` is unsupported by Next.js 16, unit/E2E discovery still needs
+separation, and Playwright lacks base URL/server setup. The original application
+CI is not yet expected to pass end-to-end. A successful `npm ci` is not proof of a
+working production build.
 
 **Linting**
 ```bash
@@ -350,11 +409,10 @@ The vision is simple:
 
 ---
 
-## 👨‍💻 Author
+## Repository
 
-**Your Name**
-
-GitHub: [@YOUR-GITHUB-USERNAME](https://github.com/YOUR-GITHUB-USERNAME)
+Maintained at [ujjwalmaurya890-ops/Zelvo](https://github.com/ujjwalmaurya890-ops/Zelvo).
+See Git history for contributors.
 
 ---
 

@@ -1,0 +1,27 @@
+# Dependencies, caches and generated build output (including nested test projects)
+node_modules/
+.next/
+.cache/
+.turbo/
+dist/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local configuration and secrets; only the empty template is maintained
+.env*
+!.env.example
+.vercel/
+.netlify/
+*.pem
+*.key
+
+# Test output and local noise
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+
+# Source is maintained as ordinary files, never as a release ZIP in the root
+/zelvo-production-ready.zip
